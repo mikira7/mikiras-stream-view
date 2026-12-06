@@ -40,6 +40,34 @@ export function syncChrome() {
   }
 }
 
+/**
+ * Keep the stream's chat column scrolled to the newest message.
+ *
+ * Foundry scrolls only when a message is first posted, and only if the log was at the bottom then. Cards that grow
+ * afterwards (Dice So Nice reveals a roll once its dice land, the toolkit updates its cards in place, images load late)
+ * leave the newest message below the fold. Nobody scrolls the stream by hand, so any change to the log pins it to the
+ * bottom again.
+ */
+export function pinChatToBottom() {
+  const chat = ui.chat?.element;
+  if (!Role.showsChrome || !chat) return;
+  let queued = false;
+  const pin = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      const scroll = chat.querySelector(".chat-scroll");
+      if (scroll) scroll.scrollTop = scroll.scrollHeight;
+    });
+  };
+  new MutationObserver(pin).observe(chat, { childList: true, subtree: true, attributes: true,
+    attributeFilter: ["class", "style", "hidden"] });
+  // Images (portraits, card art) change a card's height when they finish loading; load events don't bubble.
+  chat.addEventListener("load", pin, true);
+  pin();
+}
+
 let lastInset = null;
 
 /** How far below the top of the window an element ends, plus a gap; 0 when it isn't showing. */

@@ -10,7 +10,7 @@ import { syncHold } from "./display/hold.js";
 import { requestGmView, sendGmViewSoon } from "./display/gm-view.js";
 import { guardLevelSwitching } from "./display/levels.js";
 import { layoutFractions } from "./display/layouts.js";
-import { chatColumnWidth, syncChrome, watchCalendar } from "./display/chrome.js";
+import { chatColumnWidth, pinChatToBottom, syncChrome, watchCalendar } from "./display/chrome.js";
 import { PanePanel } from "./apps/pane-panel.js";
 import { listen } from "./socket.js";
 
@@ -53,6 +53,7 @@ Hooks.once("ready", () => {
   else Companion.reportReady();
   syncChrome();
   watchCalendar();
+  pinChatToBottom();
   syncCombatCarousel();
   syncHold();
   reportLayout();

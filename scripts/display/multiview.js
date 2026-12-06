@@ -242,6 +242,13 @@ export class MultiView {
         stage.scale.set(saved.scale, saved.scale);
         canvas.updateBlur();
       }
+      // Each pane render left every world transform at that pane's camera. Bring them back to Foundry's camera, so
+      // code running between frames sees one consistent camera. The STA toolkit's transporter, for one, places its
+      // beam by mapping the token's bounds (refreshed on demand) through the token layer's transform (not refreshed);
+      // with the last pane's camera still in that transform, the beam landed away from the token.
+      const parent = stage.enableTempParent();
+      stage.updateTransform();
+      stage.disableTempParent(parent);
     }
   }
 
